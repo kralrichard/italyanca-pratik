@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İtalyanca Konuşma Pratiği</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3f5be8">
+<style>
+  :root{
+    --bg:#f5f7f4; --surface:#ffffff; --ink:#1d2723; --muted:#5f6d66;
+    --line:#e2e8e3; --accent:#3f5be8; --accent-ink:#ffffff;
+    --good:#178a52; --good-soft:#e3f4ea; --good-line:#b9e2cb;
+    --warn:#b57500; --warn-soft:#fdf3df; --warn-line:#eed9a8;
+    --bad:#cc3b3b; --bad-soft:#fbe9e9; --bad-line:#f0c4c4;
+    --shadow:0 6px 24px rgba(29,39,35,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#11161a; --surface:#1a2126; --ink:#e9eef0; --muted:#94a2a8;
+      --line:#2a343a; --accent:#6d84ff; --accent-ink:#0e1330;
+      --good:#3fca85; --good-soft:#15291f; --good-line:#245c3f;
+      --warn:#e8b04a; --warn-soft:#2b2314; --warn-line:#66521f;
+      --bad:#f07070; --bad-soft:#2e1717; --bad-line:#6b2727;
+      --shadow:0 6px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#11161a; --surface:#1a2126; --ink:#e9eef0; --muted:#94a2a8;
+    --line:#2a343a; --accent:#6d84ff; --accent-ink:#0e1330;
+    --good:#3fca85; --good-soft:#15291f; --good-line:#245c3f;
+    --warn:#e8b04a; --warn-soft:#2b2314; --warn-line:#66521f;
+    --bad:#f07070; --bad-soft:#2e1717; --bad-line:#6b2727;
+    --shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"]{
+    --bg:#f5f7f4; --surface:#ffffff; --ink:#1d2723; --muted:#5f6d66;
+    --line:#e2e8e3; --accent:#3f5be8; --accent-ink:#ffffff;
+    --good:#178a52; --good-soft:#e3f4ea; --good-line:#b9e2cb;
+    --warn:#b57500; --warn-soft:#fdf3df; --warn-line:#eed9a8;
+    --bad:#cc3b3b; --bad-soft:#fbe9e9; --bad-line:#f0c4c4;
+    --shadow:0 6px 24px rgba(29,39,35,.08);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:none;
+  }
+  button{touch-action:manipulation; font-family:inherit;}
+  .app{
+    max-width:480px; margin:0 auto;
+    padding:calc(10px + env(safe-area-inset-top)) 16px calc(170px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:14px;
+  }
+  header{display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:6px;}
+  header h1{font-size:1.05rem; font-weight:700; margin:0; letter-spacing:.01em;}
+  header h1 span{color:var(--accent);}
+  .streak{font-size:.85rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .streak b{color:var(--good);}
+
+  .tabs{display:flex; gap:8px;}
+  .tab{
+    flex:1; padding:8px 0; min-height:48px; border-radius:10px; border:1px solid var(--line);
+    background:var(--surface); color:var(--muted); font-weight:700; font-size:.95rem;
+    cursor:pointer; transition:all .15s;
+  }
+  .tab small{display:block; font-size:.62rem; font-weight:600; opacity:.75; margin-top:1px;}
+  .tab.active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+  .tab:focus-visible,.btn:focus-visible,.mic:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    padding:22px 18px; box-shadow:var(--shadow); text-align:center;
+  }
+  .prompt-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin-bottom:10px;}
+  .sentence{font-size:1.45rem; font-weight:750; line-height:1.3; text-wrap:balance; margin:0 0 8px;}
+  .translation{color:var(--muted); font-size:.95rem; margin:0;}
+  .listen{
+    margin-top:14px; background:none; border:1px solid var(--line); color:var(--ink);
+    border-radius:999px; padding:10px 20px; min-height:44px; font-size:.92rem; cursor:pointer;
+  }
+  .listen:active{transform:scale(.97);}
+
+  .mic-wrap{
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--bg) 72%, transparent);
+    pointer-events:none;
+  }
+  .mic-wrap > *{pointer-events:auto;}
+  .mic{
+    width:92px; height:92px; border-radius:50%; border:none; cursor:pointer;
+    background:var(--accent); color:var(--accent-ink); font-size:2.2rem;
+    box-shadow:var(--shadow); transition:transform .12s, background .2s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .mic:active{transform:scale(.94);}
+  .mic.rec{background:var(--bad); animation:pulse 1.2s infinite;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(204,59,59,.45);}
+    70%{box-shadow:0 0 0 20px rgba(204,59,59,0);}
+    100%{box-shadow:0 0 0 0 rgba(204,59,59,0);}
+  }
+  @media (prefers-reduced-motion: reduce){ .mic.rec{animation:none;} }
+  .mic-hint{color:var(--muted); font-size:.9rem; min-height:1.4em; text-align:center;}
+  .interim{color:var(--ink); font-style:italic;}
+  .type-toggle{
+    background:none; border:none; color:var(--accent); font-size:.88rem; font-weight:600;
+    cursor:pointer; padding:6px 10px; text-decoration:underline; text-underline-offset:3px;
+  }
+  .type-panel{
+    display:none; background:var(--surface); border:1px solid var(--line);
+    border-radius:14px; padding:14px 16px;
+  }
+  .type-panel.show{display:block;}
+  .type-panel h3{margin:0 0 10px; font-size:.72rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); font-weight:700;}
+  .type-row{display:flex; gap:8px;}
+  .type-row input{
+    flex:1; min-width:0; padding:12px 14px; border-radius:10px; border:1px solid var(--line);
+    background:var(--bg); color:var(--ink); font-size:1rem; font-family:inherit;
+  }
+  .type-row input:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent);}
+  .type-row button{
+    padding:12px 16px; min-height:44px; border-radius:10px; border:none; cursor:pointer;
+    background:var(--accent); color:var(--accent-ink); font-weight:700; font-size:.95rem;
+  }
+
+  .result{display:none; flex-direction:column; gap:12px;}
+  .result.show{display:flex;}
+  .scorebox{
+    border-radius:16px; padding:18px; text-align:center; border:1px solid;
+  }
+  .scorebox.good{background:var(--good-soft); border-color:var(--good-line);}
+  .scorebox.warn{background:var(--warn-soft); border-color:var(--warn-line);}
+  .scorebox.bad{background:var(--bad-soft); border-color:var(--bad-line);}
+  .score-num{font-size:2.6rem; font-weight:800; font-variant-numeric:tabular-nums; line-height:1;}
+  .scorebox.good .score-num,.scorebox.good .score-msg{color:var(--good);}
+  .scorebox.warn .score-num,.scorebox.warn .score-msg{color:var(--warn);}
+  .scorebox.bad .score-num,.scorebox.bad .score-msg{color:var(--bad);}
+  .score-msg{font-weight:700; margin-top:4px;}
+  .bar{height:8px; border-radius:99px; background:rgba(128,128,128,.18); margin-top:12px; overflow:hidden;}
+  .bar i{display:block; height:100%; border-radius:99px; transition:width .5s ease;}
+  .scorebox.good .bar i{background:var(--good);}
+  .scorebox.warn .bar i{background:var(--warn);}
+  .scorebox.bad .bar i{background:var(--bad);}
+
+  .panel{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px;}
+  .panel h3{margin:0 0 8px; font-size:.72rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); font-weight:700;}
+  .said{font-size:1.05rem; line-height:1.7;}
+  .w-ok{color:var(--good); font-weight:600;}
+  .w-bad{color:var(--bad); font-weight:700; text-decoration:underline wavy; text-underline-offset:3px;}
+  .w-extra{color:var(--warn); font-weight:600; text-decoration:line-through;}
+  .correct-panel{background:var(--good-soft); border-color:var(--good-line);}
+  .correct-panel h3{color:var(--good);}
+  .correct-sentence{color:var(--good); font-size:1.15rem; font-weight:750; margin:0;}
+  .errors ul{margin:0; padding-left:18px; display:flex; flex-direction:column; gap:8px;}
+  .errors li{font-size:.93rem;}
+  .errors .tip{display:block; color:var(--muted); font-size:.85rem; margin-top:2px;}
+  .errors b.bad{color:var(--bad);} .errors b.good{color:var(--good);}
+
+  .actions{display:flex; gap:10px;}
+  .btn{
+    flex:1; padding:14px 0; min-height:50px; border-radius:12px; font-size:1rem; font-weight:700; cursor:pointer;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  }
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+  .btn:active{transform:scale(.98);}
+
+  .notice{
+    background:var(--warn-soft); border:1px solid var(--warn-line); color:var(--ink);
+    border-radius:12px; padding:12px 14px; font-size:.9rem; display:none;
+  }
+  .notice.show{display:block;}
+</style>
+
+<div class="app">
+  <header>
+    <h1>🎤 Konuş <span>İtalyanca</span></h1>
+    <div class="streak">Seri: <b id="streak">0</b> 🔥</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" id="tabA1" role="tab" aria-selected="true">A1</button>
+    <button class="tab" id="tabA2" role="tab" aria-selected="false">A2</button>
+  </div>
+
+  <div class="notice" id="notice"></div>
+
+  <div class="card">
+    <div class="prompt-label">Bu cümleyi sesli oku</div>
+    <p class="sentence" id="sentence">…</p>
+    <p class="translation" id="translation">…</p>
+    <button class="listen" id="listenBtn">🔊 Dinle</button>
+  </div>
+
+  <div class="type-panel" id="typePanel">
+    <h3>⌨️ Yazarak cevapla</h3>
+    <div class="type-row">
+      <input id="typeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cümleyi İtalyanca yaz…">
+      <button id="typeCheck">Kontrol et</button>
+    </div>
+  </div>
+
+  <div class="mic-wrap">
+    <button class="mic" id="micBtn" aria-label="Kaydı başlat">🎙️</button>
+    <div class="mic-hint" id="micHint">Mikrofona dokun ve cümleyi söyle</div>
+    <button class="type-toggle" id="typeToggle">⌨️ Mikrofon çalışmıyor mu? Yazarak dene</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="scorebox" id="scorebox">
+      <div class="score-num" id="scoreNum">0%</div>
+      <div class="score-msg" id="scoreMsg"></div>
+      <div class="bar"><i id="scoreBar" style="width:0%"></i></div>
+    </div>
+
+    <div class="panel">
+      <h3>Sen söyledin</h3>
+      <div class="said" id="saidText"></div>
+    </div>
+
+    <div class="panel correct-panel">
+      <h3>✓ Doğrusu</h3>
+      <p class="correct-sentence" id="correctText"></p>
+    </div>
+
+    <div class="panel errors" id="errorsPanel">
+      <h3>Nerede hata yaptın?</h3>
+      <ul id="errorsList"></ul>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="retryBtn">🔁 Tekrar dene</button>
+      <button class="btn primary" id="nextBtn">Yeni cümle →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const DATA = {A1: [], A2: []};
+const G = {A1:[], A2:[]};
+function g1(en,tr){ G.A1.push({en,tr}); }
+function g2(en,tr){ G.A2.push({en,tr}); }
+function capTR(s){ return s.charAt(0).toLocaleUpperCase("tr") + s.slice(1); }
+(function buildA1(){
+  const foods=[["le mele","piacciono","elmaları"],["le arance","piacciono","portakalları"],["le banane","piacciono","muzları"],["il tè","piace","çayı"],["il caffè","piace","kahveyi"],["il latte","piace","sütü"],["il formaggio","piace","peyniri"],["il pane","piace","ekmeği"],["il pesce","piace","balığı"],["il pollo","piace","tavuğu"],["il riso","piace","pilavı"],["la zuppa","piace","çorbayı"],["il cioccolato","piace","çikolatayı"],["il gelato","piace","dondurmayı"],["l'insalata","piace","salatayı"]];
+  foods.forEach(([n,v,tr])=>{
+    g1("Mi "+v+" "+n+".", capTR(tr)+" severim.");
+    g1("Non mi "+v+" "+n+".", capTR(tr)+" sevmem.");
+    g1("Ti "+v+" "+n+"?", capTR(tr)+" sever misin?");
+    g1("A mia madre "+v+" "+n+".", "Annem "+tr+" sever.");
+    g1("A mio padre "+v+" "+n+".", "Babam "+tr+" sever.");
+    g1("A mio fratello "+v+" "+n+".", "Erkek kardeşim "+tr+" sever.");
+    g1("A mia sorella "+v+" "+n+".", "Kız kardeşim "+tr+" sever.");
+    g1("Al mio amico "+v+" "+n+".", "Arkadaşım "+tr+" sever.");
+  });
+  const drinks=[["tè","çay"],["caffè","kahve"],["latte","süt"],["acqua","su"],["succo d'arancia","portakal suyu"]];
+  const dtimes=[["ogni mattina","her sabah"],["ogni giorno","her gün"],["ogni sera","her akşam"]];
+  drinks.forEach(([n,tr])=>dtimes.forEach(([t,ttr])=>{
+    g1("Bevo "+n+" "+t+".", capTR(ttr)+" "+tr+" içerim.");
+    g1("Bevi "+n+" "+t+".", capTR(ttr)+" "+tr+" içersin.");
+    g1("Lui beve "+n+" "+t+".", "O "+ttr+" "+tr+" içer.");
+    g1("Lei beve "+n+" "+t+".", "O "+ttr+" "+tr+" içer.");
+    g1("Beviamo "+n+" "+t+".", capTR(ttr)+" "+tr+" içeriz.");
+  }));
+  const efoods=[["formaggio","peynir"],["pane","ekmek"],["uova","yumurta"],["zuppa","çorba"],["riso","pilav"],["insalata","salata"]];
+  const meals=[["a colazione","kahvaltıda"],["a pranzo","öğle yemeğinde"],["a cena","akşam yemeğinde"]];
+  efoods.forEach(([n,tr])=>meals.forEach(([m,mtr])=>{
+    g1("Mangio "+n+" "+m+".", capTR(mtr)+" "+tr+" yerim.");
+    g1("Lei mangia "+n+" "+m+".", "O "+mtr+" "+tr+" yer.");
+    g1("Mangiamo "+n+" "+m+".", capTR(mtr)+" "+tr+" yeriz.");
+  }));
+  const places=[["a scuola","okula"],["al lavoro","işe"],["al parco","parka"],["al mercato","pazara"],["in palestra","spor salonuna"],["in biblioteca","kütüphaneye"]];
+  const gtimes=[["ogni giorno","her gün"],["ogni mattina","her sabah"],["il lunedì","pazartesi günleri"],["nel fine settimana","hafta sonları"]];
+  places.forEach(([p,ptr])=>gtimes.forEach(([t,ttr])=>{
+    g1("Vado "+p+" "+t+".", capTR(ttr)+" "+ptr+" giderim.");
+    g1("Vai "+p+" "+t+".", capTR(ttr)+" "+ptr+" gidersin.");
+    g1("Lui va "+p+" "+t+".", "O "+ttr+" "+ptr+" gider.");
+    g1("Lei va "+p+" "+t+".", "O "+ttr+" "+ptr+" gider.");
+    g1("Andiamo "+p+" "+t+".", capTR(ttr)+" "+ptr+" gideriz.");
+  }));
+  const adjs=[["felice","felice","felici","mutluyum","mutlu","mutluyuz"],["stanco","stanca","stanchi","yorgunum","yorgun","yorgunuz"],["triste","triste","tristi","üzgünüm","üzgün","üzgünüz"],["arrabbiato","arrabbiata","arrabbiati","kızgınım","kızgın","kızgınız"],["malato","malata","malati","hastayım","hasta","hastayız"],["pronto","pronta","pronti","hazırım","hazır","hazırız"],["occupato","occupata","occupati","meşgulüm","meşgul","meşgulüz"],["contento","contenta","contenti","memnunum","memnun","memnunuz"]];
+  adjs.forEach(([m,f,pl,t1,t3,t4])=>{
+    g1("Sono "+m+" oggi.", "Bugün "+t1+".");
+    g1("Sono molto "+m+".", "Çok "+t1+".");
+    g1("Lei è "+f+".", "O "+t3+".");
+    g1("Lui è "+m+" oggi.", "O bugün "+t3+".");
+    g1("Siamo "+pl+".", capTR(t4)+".");
+  });
+  const poss=[["un libro","bir kitabım","Onun bir kitabı"],["un telefono","bir telefonum","Onun bir telefonu"],["una macchina","bir arabam","Onun bir arabası"],["una bicicletta","bir bisikletim","Onun bir bisikleti"],["un gatto","bir kedim","Onun bir kedisi"],["un cane","bir köpeğim","Onun bir köpeği"],["due fratelli","iki erkek kardeşim","Onun iki erkek kardeşi"],["due sorelle","iki kız kardeşim","Onun iki kız kardeşi"]];
+  poss.forEach(([n,t1,t3])=>{
+    g1("Ho "+n+".", capTR(t1)+" var.");
+    g1("Lui ha "+n+".", t3+" var.");
+    g1("Lei ha "+n+".", t3+" var.");
+  });
+  const tobjs=[["un gatto","bir kedi"],["un cane","bir köpek"],["un libro","bir kitap"],["un tavolo","bir masa"],["una sedia","bir sandalye"]];
+  const tlocs=[["in cucina","Mutfakta"],["in giardino","Bahçede"],["in salotto","Salonda"],["in camera da letto","Yatak odasında"],["nella mia borsa","Çantamda"]];
+  tobjs.forEach(([o,otr])=>tlocs.forEach(([l,ltr])=>{
+    g1("C'è "+o+" "+l+".", ltr+" "+otr+" var.");
+  }));
+  const cans=[["nuotare","yüzebilirim","yüzebilir"],["cucinare","yemek yapabilirim","yemek yapabilir"],["guidare","araba kullanabilirim","araba kullanabilir"],["cantare","şarkı söyleyebilirim","şarkı söyleyebilir"],["ballare","dans edebilirim","dans edebilir"],["giocare a calcio","futbol oynayabilirim","futbol oynayabilir"],["parlare italiano","İtalyanca konuşabilirim","İtalyanca konuşabilir"]];
+  cans.forEach(([v,t1,t3])=>{
+    g1("So "+v+".", capTR(t1)+".");
+    g1("Lui sa "+v+".", "O "+t3+".");
+    g1("Lei sa "+v+".", "O "+t3+".");
+    g1("Sai "+v+"?", capTR(t3)+" misin?");
+  });
+  const wheres=[["mia madre","Annem"],["mio padre","Babam"],["mio fratello","Erkek kardeşim"],["mia sorella","Kız kardeşim"],["il mio amico","Arkadaşım"],["il mio insegnante","Öğretmenim"],["il mio telefono","Telefonum"],["la mia borsa","Çantam"],["il mio libro","Kitabım"],["il bagno","Tuvalet"],["la cucina","Mutfak"],["la fermata dell'autobus","Otobüs durağı"]];
+  wheres.forEach(([n,tr],i)=>{
+    g1("Dov'è "+n+"?", tr+" nerede?");
+    if(i<6) g1(capTR(n)+" è a casa.", tr+" evde.");
+  });
+  const jobs=[["insegnante","insegnante","öğretmen","öğretmenim"],["medico","medico","doktor","doktorum"],["ingegnere","ingegnere","mühendis","mühendisim"],["studente","studentessa","öğrenci","öğrenciyim"],["infermiere","infermiera","hemşire","hemşireyim"],["autista","autista","şoför","şoförüm"],["cuoco","cuoca","aşçı","aşçıyım"],["poliziotto","poliziotta","polis memuru","polis memuruyum"]];
+  jobs.forEach(([m,f,t3,t1])=>{
+    g1("Lui è "+m+".", "O "+t3+".");
+    g1("Lei è "+f+".", "O "+t3+".");
+    g1("Mio fratello è "+m+".", "Erkek kardeşim "+t3+".");
+    g1("Mia sorella è "+f+".", "Kız kardeşim "+t3+".");
+    g1("Sono "+m+".", "Ben "+t1+".");
+  });
+  const cols=[["il blu","blu","blu","mavi"],["il rosso","rosso","rossa","kırmızı"],["il verde","verde","verde","yeşil"],["il giallo","giallo","gialla","sarı"],["il nero","nero","nera","siyah"],["il bianco","bianco","bianca","beyaz"],["il viola","viola","viola","mor"],["l'arancione","arancione","arancione","turuncu"]];
+  cols.forEach(([N,am,af,tr])=>{
+    g1("Il mio colore preferito è "+N+".", "En sevdiğim renk "+tr+".");
+    [["La macchina","f","Araba"],["La borsa","f","Çanta"],["Il libro","m","Kitap"],["Il telefono","m","Telefon"]].forEach(([o,gen,otr])=>{
+      g1(o+" è "+(gen==="f"?af:am)+".", otr+" "+tr+".");
+    });
+  });
+  const days=[["lunedì","pazartesi"],["martedì","salı"],["mercoledì","çarşamba"],["giovedì","perşembe"],["venerdì","cuma"],["sabato","cumartesi"],["domenica","pazar"]];
+  days.forEach(([d,tr])=>{
+    g1("Oggi è "+d+".", "Bugün "+tr+".");
+    g1("Il mio giorno preferito è "+d+".", "En sevdiğim gün "+tr+".");
+  });
+  [["gennaio","ocakta"],["febbraio","şubatta"],["marzo","martta"],["aprile","nisanda"],["maggio","mayısta"],["giugno","haziranda"],["luglio","temmuzda"],["agosto","ağustosta"],["settembre","eylülde"],["ottobre","ekimde"],["novembre","kasımda"],["dicembre","aralıkta"]].forEach(([m,tr])=>{
+    g1("Il mio compleanno è a "+m+".", "Doğum günüm "+tr+".");
+  });
+  [["È l'una","bir"],["Sono le due","iki"],["Sono le tre","üç"],["Sono le quattro","dört"],["Sono le cinque","beş"],["Sono le sei","altı"],["Sono le sette","yedi"],["Sono le otto","sekiz"],["Sono le nove","dokuz"],["Sono le dieci","on"],["Sono le undici","on bir"],["Sono le dodici","on iki"]].forEach(([c,tr])=>{
+    g1(c+".", "Saat "+tr+".");
+  });
+  [["bello","güzel"],["brutto","kötü"],["freddo","soğuk"],["caldo","sıcak"],["piovoso","yağmurlu"],["ventoso","rüzgârlı"]].forEach(([a,tr])=>{
+    g1("Oggi il tempo è "+a+".", "Bugün hava "+tr+".");
+  });
+  const cities=[["a Istanbul","İstanbul'da"],["ad Ankara","Ankara'da"],["in una grande città","büyük bir şehirde"],["in una piccola città","küçük bir kasabada"],["in un paesino","bir köyde"]];
+  cities.forEach(([c,tr])=>{
+    g1("Vivo "+c+".", capTR(tr)+" yaşıyorum.");
+    g1("Viviamo "+c+".", capTR(tr)+" yaşıyoruz.");
+    g1("Lei vive "+c+".", "O "+tr+" yaşıyor.");
+    g1("La mia famiglia vive "+c+".", "Ailem "+tr+" yaşıyor.");
+  });
+  const works=[["in un ospedale","hastanede"],["in una scuola","okulda"],["in una banca","bankada"],["in un ristorante","restoranda"],["in una fabbrica","fabrikada"],["in un negozio","mağazada"]];
+  works.forEach(([w,tr])=>{
+    g1("Lavoro "+w+".", capTR(tr)+" çalışıyorum.");
+    g1("Lui lavora "+w+".", "O "+tr+" çalışıyor.");
+    g1("Lei lavora "+w+".", "O "+tr+" çalışıyor.");
+    g1("Mio padre lavora "+w+".", "Babam "+tr+" çalışıyor.");
+    g1("Mia madre lavora "+w+".", "Annem "+tr+" çalışıyor.");
+  });
+  [["dormire","uyumak"],["mangiare qualcosa","bir şeyler yemek"],["andare a casa","eve gitmek"],["guardare la TV","televizyon izlemek"],["imparare l'italiano","İtalyanca öğrenmek"],["bere acqua","su içmek"]].forEach(([v,tr])=>{
+    g1("Voglio "+v+".", capTR(tr)+" istiyorum.");
+    g1("Lei vuole "+v+".", "O "+tr+" istiyor.");
+  });
+  [["Buongiorno!","Günaydın!"],["Buonanotte!","İyi geceler!"],["Benvenuto!","Hoş geldin!"],["Grazie mille.","Çok teşekkür ederim."],["Prego.","Rica ederim."],["Scusi.","Affedersiniz."],["Mi dispiace.","Özür dilerim."],["Piacere di conoscerti.","Tanıştığımıza memnun oldum."],["A più tardi!","Sonra görüşürüz!"],["Buona fortuna!","Bol şans!"],["Come stai?","Nasılsın?"],["Sto bene, grazie.","İyiyim, teşekkür ederim."],["Come ti chiami?","Adın ne?"],["Non capisco.","Anlamıyorum."],["Parla lentamente, per favore.","Lütfen yavaş konuş."],["Dov'è il bagno?","Tuvalet nerede?"],["Quanto costa?","Bu ne kadar?"],["Sto imparando l'italiano.","İtalyanca öğreniyorum."],["A domani!","Yarın görüşürüz!"],["Buona giornata!","İyi günler!"]].forEach(([it,tr])=>g1(it,tr));
+})();
+
+(function buildA2(){
+  const past=[["sono andato a scuola","è andata a scuola","è andato a scuola","okula gittim","okula gitti"],["sono andato al lavoro","è andata al lavoro","è andato al lavoro","işe gittim","işe gitti"],["ho visto un film","ha visto un film","ha visto un film","bir film izledim","bir film izledi"],["ho giocato a calcio","ha giocato a calcio","ha giocato a calcio","futbol oynadım","futbol oynadı"],["ho pulito la casa","ha pulito la casa","ha pulito la casa","evi temizledim","evi temizledi"],["ho cucinato la cena","ha cucinato la cena","ha cucinato la cena","akşam yemeği yaptım","akşam yemeği yaptı"],["ho letto un libro","ha letto un libro","ha letto un libro","bir kitap okudum","bir kitap okudu"],["sono rimasto a casa","è rimasta a casa","è rimasto a casa","evde kaldım","evde kaldı"],["ho comprato scarpe nuove","ha comprato scarpe nuove","ha comprato scarpe nuove","yeni ayakkabı aldım","yeni ayakkabı aldı"],["ho lavorato molto","ha lavorato molto","ha lavorato molto","çok çalıştım","çok çalıştı"],["ho ascoltato musica","ha ascoltato musica","ha ascoltato musica","müzik dinledim","müzik dinledi"],["sono andato al cinema","è andata al cinema","è andato al cinema","sinemaya gittim","sinemaya gitti"]];
+  const ptimes=[["Ieri","Dün"],["La settimana scorsa","Geçen hafta"],["Due giorni fa","İki gün önce"],["Ieri sera","Dün akşam"]];
+  past.forEach(([io,lei,lui,t1,t3])=>ptimes.forEach(([t,ttr])=>{
+    g2(t+" "+io+".", ttr+" "+t1+".");
+    g2(t+" lei "+lei+".", "O "+ttr.toLocaleLowerCase("tr")+" "+t3+".");
+    g2(t+" lui "+lui+".", "O "+ttr.toLocaleLowerCase("tr")+" "+t3+".");
+  }));
+  const fut=[["Comprerò","Comprerà","un telefono nuovo","yeni bir telefon alacağım","yeni bir telefon alacak"],["Pulirò","Pulirà","la casa","evi temizleyeceğim","evi temizleyecek"],["Cucinerò","Cucinerà","la cena","akşam yemeği yapacağım","akşam yemeği yapacak"],["Studierò","Studierà","l'italiano","İtalyanca çalışacağım","İtalyanca çalışacak"],["Guarderò","Guarderà","un film","bir film izleyeceğim","bir film izleyecek"],["Andrò","Andrà","in spiaggia","plaja gideceğim","plaja gidecek"],["Resterò","Resterà","a casa","evde kalacağım","evde kalacak"],["Giocherò","Giocherà","a basket","basketbol oynayacağım","basketbol oynayacak"]];
+  const ftimes=[["domani","Yarın"],["stasera","Bu akşam"],["nel fine settimana","Bu hafta sonu"],["la prossima settimana","Gelecek hafta"],["il mese prossimo","Gelecek ay"]];
+  fut.forEach(([v1,v3,rest,t1,t3])=>ftimes.forEach(([t,ttr])=>{
+    g2(v1+" "+rest+" "+t+".", ttr+" "+t1+".");
+    g2("Lei "+v3.toLowerCase()+" "+rest+" "+t+".", "O "+ttr.toLocaleLowerCase("tr")+" "+t3+".");
+    g2("Lui "+v3.toLowerCase()+" "+rest+" "+t+".", "O "+ttr.toLocaleLowerCase("tr")+" "+t3+".");
+  }));
+  [["Mio fratello","m","Erkek kardeşim"],["Mia sorella","f","Kız kardeşim"],["Il mio amico","m","Arkadaşım"],["Mio padre","m","Babam"]].forEach(([s,gen,str])=>{
+    [["più alto","più alta","daha uzun"],["più giovane","più giovane","daha genç"],["più grande","più grande","daha büyük"],["più forte","più forte","daha güçlü"],["più divertente","più divertente","daha komik"]].forEach(([am,af,atr])=>{
+      g2(s+" è "+(gen==="f"?af:am)+" di me.", str+" benden "+atr+".");
+    });
+  });
+  [["Questo telefono","m","Bu telefon"],["Questa macchina","f","Bu araba"],["La mia borsa","f","Çantam"],["Questo libro","m","Bu kitap"]].forEach(([s,gen,str])=>{
+    [["più economico","più economica","daha ucuz"],["più caro","più cara","daha pahalı"],["più grande","più grande","daha büyük"],["più piccolo","più piccola","daha küçük"],["più veloce","più veloce","daha hızlı"],["più nuovo","più nuova","daha yeni"]].forEach(([am,af,atr])=>{
+      g2(s+" è "+(gen==="f"?af:am)+" di quello.", str+" şundan "+atr+".");
+    });
+  });
+  [["Londra","Londra'ya"],["Parigi","Paris'e"],["Roma","Roma'ya"],["America","Amerika'ya"],["Antalya","Antalya'ya"]].forEach(([p,tr])=>{
+    g2("Non sono mai stato a "+p+".", tr+" hiç gitmedim.");
+    g2("Sei mai stato a "+p+"?", tr+" hiç gittin mi?");
+  });
+  [["bere più acqua","daha fazla su içmelisin"],["dormire presto","erken uyumalısın"],["fare più sport","daha fazla egzersiz yapmalısın"],["mangiare più verdure","daha fazla sebze yemelisin"],["studiare ogni giorno","her gün ders çalışmalısın"],["andare dal medico","doktora görünmelisin"],["bere meno caffè","daha az kahve içmelisin"],["leggere più libri","daha fazla kitap okumalısın"]].forEach(([v,tr])=>{
+    g2("Dovresti "+v+".", capTR(tr)+".");
+  });
+  [["una tazza di tè","Bir fincan çay"],["un bicchiere d'acqua","Bir bardak su"],["un caffè","Bir kahve"],["un panino","Bir sandviç"],["il menù","Menüyü"],["il conto","Hesabı"]].forEach(([n,tr])=>{
+    g2("Vorrei "+n+", per favore.", tr+" istiyorum, lütfen.");
+  });
+  [["lavorare domani","yarın çalışmak"],["alzarmi presto","erken kalkmak"],["andare adesso","şimdi gitmek"]].forEach(([v,tr])=>{
+    g2("Devo "+v+".", capTR(tr)+" zorundayım.");
+  });
+  const freq=[["Mi alzo","Si alza","presto","erken kalkarım","erken kalkar"],["Bevo","Beve","caffè la mattina","sabahları kahve içerim","sabahları kahve içer"],["Vado","Va","al lavoro a piedi","işe yürüyerek giderim","işe yürüyerek gider"],["Guardo","Guarda","la TV la sera","akşamları televizyon izlerim","akşamları televizyon izler"],["Cucino","Cucina","a casa","evde yemek yaparım","evde yemek yapar"],["Vado","Va","in palestra","spor salonuna giderim","spor salonuna gider"]];
+  const advs=[["sempre","her zaman"],["spesso","sık sık"],["a volte","bazen"]];
+  freq.forEach(([v1,v3,rest,t1,t3])=>advs.forEach(([a,atr])=>{
+    g2(v1+" "+a+" "+rest+".", capTR(atr)+" "+t1+".");
+    g2(v3+" "+a+" "+rest+".", "O "+atr+" "+t3+".");
+  }));
+  [["Posso provarlo?","Bunu deneyebilir miyim?"],["Avete una taglia più grande?","Bunun daha büyük bedeni var mı?"],["Sto solo guardando, grazie.","Sadece bakıyorum, teşekkürler."],["Il conto, per favore.","Hesap, lütfen."],["È libero questo posto?","Bu koltuk boş mu?"],["Posso pagare con la carta?","Kartla ödeyebilir miyim?"],["Cosa mi consiglia?","Ne önerirsiniz?"],["Il cibo era delizioso.","Yemek çok lezzetliydi."],["Vorrei prenotare un tavolo.","Bir masa ayırtmak istiyorum."],["Quanto costa?","Bu ne kadar?"],["È troppo caro per me.","Benim için çok pahalı."],["A che ora parte l'autobus?","Otobüs saat kaçta kalkıyor?"],["Dove posso comprare un biglietto?","Nereden bilet alabilirim?"],["La colazione è inclusa?","Kahvaltı dahil mi?"],["Ho una prenotazione.","Rezervasyonum var."],["Può chiamarmi un taxi?","Bana bir taksi çağırabilir misiniz?"],["Quanto è lontana la spiaggia?","Plaj ne kadar uzakta?"],["Ho perso il passaporto.","Pasaportumu kaybettim."],["Buon viaggio!","İyi yolculuklar!"],["Ho mal di testa.","Başım ağrıyor."],["Mi sento male.","Kendimi kötü hissediyorum."],["Devo andare dal medico.","Doktora gitmem gerekiyor."],["Guarisci presto!","Geçmiş olsun!"],["Ho mal di gola.","Boğazım ağrıyor."],["Stanotte ho dormito male.","Dün gece kötü uyudum."],["Sembri stanco.","Yorgun görünüyorsun."],["Alla prossima settimana!","Gelecek hafta görüşürüz!"],["Ti chiamo più tardi.","Seni sonra ararım."],["Non ti preoccupare, andrà tutto bene.","Merak etme, her şey yoluna girecek."],["Puoi ripetere, per favore?","Tekrar eder misin, lütfen?"],["Cosa significa questa parola?","Bu kelime ne anlama geliyor?"],["Come si dice questo in italiano?","Bunu İtalyanca nasıl söylersin?"],["Sono d'accordo con te.","Sana katılıyorum."],["È una buona idea.","Bu iyi bir fikir."],["Non importa.","Önemli değil."],["Non vedo l'ora che arrivi il fine settimana.","Hafta sonunu dört gözle bekliyorum."],["Cosa hai fatto ieri?","Dün ne yaptın?"],["Arrivo subito.","Hemen geliyorum."],["Dividiamo il conto.","Hesabı bölüşelim."],["È successo un imprevisto.","Bir şey çıktı."]].forEach(([it,tr])=>g2(it,tr));
+})();
+function buildLevel(base, gen){
+  const seen = new Set(); const out = [];
+  base.concat(gen).forEach(x=>{
+    if(!seen.has(x.en)){ seen.add(x.en); out.push(x); }
+  });
+  return out;
+}
+const FULL = { A1: buildLevel(DATA.A1, G.A1), A2: buildLevel(DATA.A2, G.A2) };
+
+
+const CONTRACTIONS = {};
+const NUMBERS = {"1":"uno","2":"due","3":"tre","4":"quattro","5":"cinque","6":"sei","7":"sette","8":"otto","9":"nove","10":"dieci","11":"undici","12":"dodici"};
+
+function tokenize(s){
+  return s.toLowerCase()
+    .replace(/[’‘]/g,"'")
+    .replace(/[.,!?;:"()“”]/g," ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .flatMap(w => {
+      const exp = CONTRACTIONS[w] || NUMBERS[w] || w;
+      return exp.split(" ");
+    });
+}
+
+// Word-level alignment (edit distance with backtrack)
+function align(target, spoken){
+  const n = target.length, m = spoken.length;
+  const d = Array.from({length:n+1}, () => new Array(m+1).fill(0));
+  for(let i=0;i<=n;i++) d[i][0]=i;
+  for(let j=0;j<=m;j++) d[0][j]=j;
+  for(let i=1;i<=n;i++){
+    for(let j=1;j<=m;j++){
+      const cost = target[i-1]===spoken[j-1] ? 0 : 1;
+      d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+cost);
+    }
+  }
+  const ops = [];
+  let i=n, j=m;
+  while(i>0 || j>0){
+    if(i>0 && j>0 && d[i][j]===d[i-1][j-1] && target[i-1]===spoken[j-1]){
+      ops.unshift({type:"match", t:target[i-1], s:spoken[j-1]}); i--; j--;
+    } else if(i>0 && j>0 && d[i][j]===d[i-1][j-1]+1){
+      ops.unshift({type:"sub", t:target[i-1], s:spoken[j-1]}); i--; j--;
+    } else if(i>0 && d[i][j]===d[i-1][j]+1){
+      ops.unshift({type:"del", t:target[i-1]}); i--;
+    } else {
+      ops.unshift({type:"ins", s:spoken[j-1]}); j--;
+    }
+  }
+  return ops;
+}
+
+const ART_SET = new Set(["il","la","lo","le","i","gli","un","una","uno"]);
+function grammarTip(op){
+  if(op.type==="del" && ART_SET.has(op.t)) return "İsimlerin önündeki küçük kelimeyi (artikel/tanımlık) atlama: \""+op.t+"\".";
+  return null;
+}
+
+// --- State ---
+const els = {
+  sentence: document.getElementById("sentence"),
+  translation: document.getElementById("translation"),
+  micBtn: document.getElementById("micBtn"),
+  micHint: document.getElementById("micHint"),
+  result: document.getElementById("result"),
+  scorebox: document.getElementById("scorebox"),
+  scoreNum: document.getElementById("scoreNum"),
+  scoreMsg: document.getElementById("scoreMsg"),
+  scoreBar: document.getElementById("scoreBar"),
+  saidText: document.getElementById("saidText"),
+  correctText: document.getElementById("correctText"),
+  errorsPanel: document.getElementById("errorsPanel"),
+  errorsList: document.getElementById("errorsList"),
+  retryBtn: document.getElementById("retryBtn"),
+  nextBtn: document.getElementById("nextBtn"),
+  tabA1: document.getElementById("tabA1"),
+  tabA2: document.getElementById("tabA2"),
+  listenBtn: document.getElementById("listenBtn"),
+  notice: document.getElementById("notice"),
+  streak: document.getElementById("streak"),
+  typePanel: document.getElementById("typePanel"),
+  typeInput: document.getElementById("typeInput"),
+  typeCheck: document.getElementById("typeCheck"),
+  typeToggle: document.getElementById("typeToggle")
+};
+
+let level = "A1";
+let order = [];
+let idx = 0;
+let current = null;
+let listening = false;
+let streak = 0;
+try { streak = parseInt(localStorage.getItem("italyanca-streak")||"0",10)||0; } catch(e){}
+els.streak.textContent = streak;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function loadSentence(){
+  if(idx >= order.length){ order = shuffle(FULL[level]); idx = 0; }
+  current = order[idx];
+  els.sentence.textContent = current.en;
+  els.translation.textContent = current.tr;
+  els.result.classList.remove("show");
+  els.micHint.textContent = "Mikrofona dokun ve cümleyi söyle";
+  els.micHint.classList.remove("interim");
+}
+
+const TABS = { A1: els.tabA1, A2: els.tabA2 };
+function setLevel(lv){
+  level = lv;
+  Object.keys(TABS).forEach(k=>{
+    TABS[k].classList.toggle("active", k===lv);
+    TABS[k].setAttribute("aria-selected", k===lv);
+  });
+  order = shuffle(FULL[lv]); idx = 0;
+  loadSentence();
+}
+Object.keys(TABS).forEach(k=>{
+  TABS[k].innerHTML = k + "<small>" + FULL[k].length + " cümle</small>";
+  TABS[k].addEventListener("click", ()=>setLevel(k));
+});
+
+// --- Typing mode (fallback when the microphone is unavailable) ---
+els.typeToggle.addEventListener("click", ()=>{
+  const show = !els.typePanel.classList.contains("show");
+  els.typePanel.classList.toggle("show", show);
+  if(show){ els.typeInput.focus(); els.typePanel.scrollIntoView({behavior:"smooth", block:"center"}); }
+});
+function submitTyped(){
+  const val = els.typeInput.value.trim();
+  if(!val) return;
+  evaluate(val);
+  els.typeInput.value = "";
+  els.typeInput.blur();
+}
+els.typeCheck.addEventListener("click", submitTyped);
+els.typeInput.addEventListener("keydown", (ev)=>{ if(ev.key==="Enter") submitTyped(); });
+els.nextBtn.addEventListener("click", ()=>{ idx++; loadSentence(); });
+els.retryBtn.addEventListener("click", ()=>{
+  els.result.classList.remove("show");
+  els.micHint.textContent = "Mikrofona dokun ve tekrar dene";
+});
+
+// --- Text-to-speech ---
+els.listenBtn.addEventListener("click", ()=>{
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(current.en);
+  u.lang = "it-IT"; u.rate = 0.9;
+  speechSynthesis.speak(u);
+});
+
+// --- Speech recognition ---
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+
+if(!SR){
+  els.notice.textContent = "Bu tarayıcı ses tanımayı desteklemiyor. Chrome ile açmayı dene; şimdilik aşağıdan yazarak pratik yapabilirsin.";
+  els.notice.classList.add("show");
+  els.micBtn.disabled = true;
+  els.micBtn.style.opacity = .4;
+  els.typePanel.classList.add("show");
+} else {
+  rec = new SR();
+  rec.lang = "it-IT";
+  rec.interimResults = true;
+  rec.maxAlternatives = 3;
+  rec.continuous = false;
+
+  rec.onresult = (ev)=>{
+    let interim = "", finalText = "";
+    for(const res of ev.results){
+      if(res.isFinal) finalText += res[0].transcript + " ";
+      else interim += res[0].transcript;
+    }
+    if(interim){
+      els.micHint.textContent = "“" + interim.trim() + "”";
+      els.micHint.classList.add("interim");
+    }
+    if(finalText.trim()){
+      // pick best alternative against target
+      const last = ev.results[ev.results.length-1];
+      let best = finalText.trim(), bestScore = -1;
+      for(let k=0;k<last.length;k++){
+        const cand = last[k].transcript.trim();
+        const s = quickScore(cand);
+        if(s > bestScore){ bestScore = s; best = cand; }
+      }
+      evaluate(best);
+    }
+  };
+  rec.onend = ()=>{ stopUI(); };
+  rec.onerror = (ev)=>{
+    stopUI();
+    if(ev.error==="not-allowed" || ev.error==="service-not-allowed" || ev.error==="audio-capture"){
+      els.notice.textContent = "Mikrofona erişilemiyor. Bu sayfa claude.ai içinde açıldıysa mikrofon güvenlik nedeniyle engellenmiş olabilir — sen izin versen bile çalışmaz. Şimdilik aşağıdan yazarak pratik yapabilirsin.";
+      els.notice.classList.add("show");
+      els.typePanel.classList.add("show");
+    } else if(ev.error==="no-speech"){
+      els.micHint.textContent = "Ses algılanamadı, tekrar dene 🎙️";
+    } else if(ev.error!=="aborted"){
+      els.micHint.textContent = "Bir sorun oldu, tekrar dene.";
+    }
+  };
+}
+
+function quickScore(candidate){
+  const t = tokenize(current.en), s = tokenize(candidate);
+  const ops = align(t,s);
+  return ops.filter(o=>o.type==="match").length;
+}
+
+function stopUI(){
+  listening = false;
+  els.micBtn.classList.remove("rec");
+  els.micBtn.setAttribute("aria-label","Kaydı başlat");
+}
+
+els.micBtn.addEventListener("click", ()=>{
+  if(!rec) return;
+  if(listening){ rec.stop(); return; }
+  els.notice.classList.remove("show");
+  els.result.classList.remove("show");
+  try{
+    rec.start();
+    listening = true;
+    els.micBtn.classList.add("rec");
+    els.micBtn.setAttribute("aria-label","Kaydı durdur");
+    els.micHint.textContent = "Dinliyorum… şimdi konuş 🗣️";
+    els.micHint.classList.remove("interim");
+  }catch(e){ /* already started */ }
+});
+
+// --- Evaluation ---
+function evaluate(spokenRaw){
+  const target = tokenize(current.en);
+  const spoken = tokenize(spokenRaw);
+  const ops = align(target, spoken);
+
+  const matches = ops.filter(o=>o.type==="match").length;
+  const inserts = ops.filter(o=>o.type==="ins").length;
+  let score = Math.round(Math.max(0, (matches - inserts*0.25) / target.length) * 100);
+  score = Math.min(100, score);
+
+  // score box
+  let cls, msg;
+  if(score >= 90){ cls="good"; msg = score===100 ? "Mükemmel! 🎉" : "Harika, çok iyi! 👏"; }
+  else if(score >= 60){ cls="warn"; msg = "Fena değil, biraz daha dikkat 💪"; }
+  else { cls="bad"; msg = "Olmadı, tekrar deneyelim 🔁"; }
+
+  els.scorebox.className = "scorebox " + cls;
+  els.scoreNum.textContent = score + "%";
+  els.scoreMsg.textContent = msg;
+  els.scoreBar.style.width = score + "%";
+
+  // streak
+  if(score >= 90){ streak++; } else { streak = 0; }
+  try{ localStorage.setItem("italyanca-streak", String(streak)); }catch(e){}
+  els.streak.textContent = streak;
+
+  // "you said" with word coloring
+  els.saidText.innerHTML = "";
+  if(spoken.length===0){
+    els.saidText.textContent = "(bir şey duyulmadı)";
+  } else {
+    for(const op of ops){
+      const sp = document.createElement("span");
+      if(op.type==="match"){ sp.className="w-ok"; sp.textContent=op.s; }
+      else if(op.type==="sub"){ sp.className="w-bad"; sp.textContent=op.s; }
+      else if(op.type==="ins"){ sp.className="w-extra"; sp.textContent=op.s; }
+      else continue; // deletions don't appear in what was said
+      els.saidText.appendChild(sp);
+      els.saidText.appendChild(document.createTextNode(" "));
+    }
+  }
+
+  // correct sentence (always green)
+  els.correctText.textContent = current.en;
+
+  // error explanations
+  els.errorsList.innerHTML = "";
+  const items = [];
+  for(const op of ops){
+    if(op.type==="match") continue;
+    const li = document.createElement("li");
+    if(op.type==="sub"){
+      li.innerHTML = "<b class='bad'>“"+esc(op.s)+"”</b> dedin, doğrusu <b class='good'>“"+esc(op.t)+"”</b>.";
+    } else if(op.type==="del"){
+      li.innerHTML = "<b class='good'>“"+esc(op.t)+"”</b> kelimesini söylemedin.";
+    } else {
+      li.innerHTML = "<b class='bad'>“"+esc(op.s)+"”</b> fazladan söyledin.";
+    }
+    const tip = grammarTip(op);
+    if(tip){
+      const sp = document.createElement("span");
+      sp.className = "tip"; sp.textContent = "💡 " + tip;
+      li.appendChild(sp);
+    }
+    items.push(li);
+  }
+  if(items.length===0){
+    const li = document.createElement("li");
+    li.textContent = "Hata yok — cümleyi tam ve doğru söyledin! ✨";
+    items.push(li);
+  }
+  items.forEach(li=>els.errorsList.appendChild(li));
+
+  els.result.classList.add("show");
+  els.micHint.textContent = "Mikrofona dokunup tekrar deneyebilirsin";
+  els.micHint.classList.remove("interim");
+  els.result.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+setLevel("A1");
+</script>
+
+</html>
